@@ -1,0 +1,64 @@
+CREATE TABLE roles ( 
+id_rol INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, 
+nombre_rol VARCHAR(50) NOT NULL 
+); 
+INSERT INTO roles (
+nombre_rol) VALUES ('estudiante'), ('organizador'), ('administrador'
+); 
+CREATE TABLE usuarios ( 
+id_usuario INT AUTO_INCREMENT PRIMARY KEY, 
+nombre VARCHAR(100) NOT NULL, 
+correo VARCHAR(150) UNIQUE NOT NULL, 
+password VARCHAR(255) NOT NULL, 
+biografia TEXT, 
+intereses TEXT, 
+id_rol INT NOT NULL, 
+telefono VARCHAR(20), 
+fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+estatus ENUM('activo','inactivo') DEFAULT 'activo', 
+FOREIGN KEY (id_rol) REFERENCES roles(id_rol) ); 
+
+CREATE TABLE categorias ( 
+id_categoria INT AUTO_INCREMENT PRIMARY KEY, 
+nombre_categoria VARCHAR(100) NOT NULL
+ ); 
+
+CREATE TABLE eventos ( 
+id_evento INT AUTO_INCREMENT PRIMARY KEY, 
+titulo VARCHAR(200) NOT NULL, 
+descripcion TEXT NOT NULL, 
+fecha DATE NOT NULL, 
+hora TIME, 
+ubicacion VARCHAR (200), 
+imagen_url VARCHAR(255), 
+estado ENUM ('pendiente', 'aprobado', 'cancelado') DEFAULT 'pendiente', 
+id_organizador INT, 
+fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP, id_categoria INT, 
+FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria), 
+FOREIGN KEY(id_organizador) REFERENCES usuarios(id_usuario) 
+); 
+CREATE TABLE inscripciones ( 
+id_inscripcion INT AUTO_INCREMENT PRIMARY KEY, 
+id_usuario INT, 
+id_evento INT, 
+fecha_inscripcion TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario), 
+FOREIGN KEY(id_evento) REFERENCES eventos(id_evento), UNIQUE (id_usuario, id_evento) ); 
+
+CREATE TABLE notificaciones( 
+id_notificacion INT AUTO_INCREMENT PRIMARY KEY, 
+id_usuario INT NOT NULL, 
+mensaje TEXT NOT NULL, 
+tipo ENUM ('informativa', 'alerta', 'aprobacion') DEFAULT 'informativa' , 
+leido BOOLEAN DEFAULT FALSE, 
+fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+id_evento INT NULL, 
+FOREIGN KEY (id_evento) REFERENCES eventos(id_evento), 
+FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE ); 
+
+CREATE TABLE tokens_recuperacion ( 
+id_token INT AUTO_INCREMENT PRIMARY KEY, 
+id_usuario INT, 
+token VARCHAR(255), 
+expiracion DATETIME, FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) 
+);
