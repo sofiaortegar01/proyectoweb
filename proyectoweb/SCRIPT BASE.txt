@@ -12,7 +12,7 @@ correo VARCHAR(150) UNIQUE NOT NULL,
 password VARCHAR(255) NOT NULL, 
 biografia TEXT, 
 intereses TEXT, 
-id_rol INT NOT NULL, 
+id_rol INT UNSIGNED NOT NULL, 
 telefono VARCHAR(20), 
 fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
 estatus ENUM('activo','inactivo') DEFAULT 'activo', 
@@ -61,4 +61,5 @@ id_token INT AUTO_INCREMENT PRIMARY KEY,
 id_usuario INT, 
 token VARCHAR(255), 
 expiracion DATETIME, FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) 
+
 );
