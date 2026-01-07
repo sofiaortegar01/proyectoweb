@@ -1,16 +1,19 @@
 <?php
 /**
- * Lógica de conexión y mensajes (Basada en tu archivo funcional)
+ * Lógica de conexión y mensajes
  */
 $error = $_GET['error'] ?? null;
 $mensaje = $_GET['mensaje'] ?? null;
 
-// Adaptamos el error al formato de lista que usa el nuevo diseño
+// Adaptamos el error al formato de lista
 $errores = [];
 if ($error) {
     $errores[] = "Correo o contraseña incorrectos.";
 }
 ?>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <?php if (isset($_GET['registro']) && $_GET['registro'] === 'exitoso'): ?>
     <div class="auth__alert" style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
         <strong>¡Shark listo! 🦈</strong> Tu cuenta ha sido creada con éxito. Ya puedes entrar.
@@ -24,7 +27,7 @@ if ($error) {
       <h1 class="auth__title">Iniciar sesión</h1>
       <p class="auth__subtitle">Accede y guarda tus eventos favoritos.</p>
     </header>
-
+    
     <?php if ($mensaje == 'requiere_login'): ?>
         <div class="auth__alert" style="background-color: #e3f2fd; color: #0d47a1; border-color: #90caf9; margin-bottom: 20px;">
              <strong>Información:</strong> Para inscribirte a un evento, primero debes iniciar sesión.
@@ -63,6 +66,10 @@ if ($error) {
         required
       >
 
+      <div style="text-align: right; margin-bottom: 15px;">
+          <a href="index.php?vista=recuperar" style="color: #0d47a1; text-decoration: none; font-size: 0.9rem;">¿Olvidaste tu contraseña?</a>
+      </div>
+
       <div class="auth__actions">
         <button class="auth__btn" name="login" type="submit">Entrar</button>
         <a class="auth__btn auth__btn--ghost" href="index.php?vista=home">Cancelar</a>
@@ -89,3 +96,19 @@ if ($error) {
     </div>
   </aside>
 </section>
+
+<?php if ($mensaje == 'password_actualizado'): ?>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            title: '¡Todo listo! 🦈',
+            text: 'Tu contraseña se ha actualizado correctamente. Ya puedes entrar.',
+            icon: 'success',
+            confirmButtonText: '¡A darle!',
+            confirmButtonColor: '#003366',
+            background: '#fff',
+            backdrop: `rgba(0,0,123,0.4)`
+        });
+    });
+</script>
+<?php endif; ?>

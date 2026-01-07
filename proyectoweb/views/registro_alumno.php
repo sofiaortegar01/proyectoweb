@@ -1,13 +1,31 @@
 <?php
-$errores = $errores ?? [];
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Verificar si el controlador mandó errores
+if (isset($_SESSION['errores'])) {
+    $errores = $_SESSION['errores']; // Guardarlos en variable local
+    unset($_SESSION['errores']);     // Borrarlos de la sesión (para que no salgan al recargar)
+} else {
+    $errores = [];
+}
 ?>
+<?php if (!empty($errores)): ?>
+    <div class="alerta-error" style="background-color: #ffcccc; color: red; padding: 10px; margin-bottom: 10px; border: 1px solid red; border-radius: 5px;">
+        <?php foreach ($errores as $e): ?>
+            <p style="margin: 0;">⚠️ <?= $e ?></p>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro | ESCOM IPN</title>
-    <link rel="stylesheet" href="style.css"> </head>
+    <link rel="stylesheet" href="style.css"> 
+</head>
 <body>
 
 <section class="auth auth--blue">
@@ -19,9 +37,9 @@ $errores = $errores ?? [];
     </header>
 
     <?php if (!empty($errores)): ?>
-      <div class="auth__alert">
+      <div class="auth__alert" style="background: #ffebee; color: #c62828; padding: 10px; border-radius: 5px; margin-bottom: 1rem; border: 1px solid #ef9a9a;">
         <strong>🦈 Revisa lo siguiente:</strong>
-        <ul>
+        <ul style="margin-left: 20px; margin-top: 5px;">
           <?php foreach ($errores as $e): ?>
             <li><?= htmlspecialchars((string)$e) ?></li>
           <?php endforeach; ?>
@@ -29,7 +47,7 @@ $errores = $errores ?? [];
       </div>
     <?php endif; ?>
 
-    <form method="POST" action="/proyectoweb/controllers/RegistroAlumnoController.php" class="auth__form">
+   <form method="POST" action="/proyectoweb/controllers/RegistroAlumnoController.php" class="auth__form">
       <label class="auth__label">Nombre</label>
       <input class="auth__input" type="text" name="nombre" placeholder="Tu nombre completo" required>
 
@@ -41,7 +59,7 @@ $errores = $errores ?? [];
 
       <div class="auth__actions">
         <button class="auth__btn" name="registrar" type="submit">Registrarse</button>
-        <a class="auth__btn auth__btn--ghost" href="index.php">Cancelar</a>
+        <a class="auth__btn auth__btn--ghost" href="../index.php">Cancelar</a>
       </div>
     </form>
 

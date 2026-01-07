@@ -44,9 +44,14 @@ switch ($vista_solicitada) {
         require_once 'controllers/HomeController.php';
         $controller = new HomeController();
         // Le pasamos $pdo si el controlador lo requiere, o el controlador lo toma del scope global
-        $vista = $controller->detalle(); 
+        $vista = $controller->detalle();
+        if ($vista === null) {
+            // Si no se encontró el evento, redirigimos al home con un error
+            header("Location: index.php?vista=home&error=evento_no_encontrado");
+            exit;
+        } 
         $evento = $controller->evento;
-        $tituloPagina = 'Detalle del Evento';
+        $tituloPagina = $evento['titulo'] ?? 'Detalle del Evento';
         break;
       
 
@@ -74,9 +79,25 @@ case 'dashboard_organizador':
         header("Location: index.php?vista=login");
         exit;
     }
-    $vista = 'views/admin/dashboard.php';
-    $tituloPagina = 'Panel de Organizador';
-    break;
+    require_once 'controllers/AdminController.php';
+        $controller = new AdminController();
+        
+        // Ejecutamos el método que prepara los datos
+        $vista = $controller->dashboard(); 
+        
+        // Extraemos los datos para que la vista los pueda usar
+        // En tu 'views/admin/dashboard.php' podrás usar $lista_usuarios
+        $lista_usuarios = $controller->usuarios;
+        
+        $tituloPagina = 'Panel de Administrador';
+        break;
+
+    // NUEVO CASE: Para procesar el formulario de cambio de rol
+    case 'admin_cambiar_rol':
+        require_once 'controllers/AdminController.php';
+        $controller = new AdminController();
+        $controller->cambiarRol(); // Esto redirige, no carga vista
+        exit;
 
     // Reemplaza los casos de perfil anteriores con estos:
     
@@ -112,7 +133,63 @@ case 'dashboard_organizador':
         $vista = $controller->mis_inscripciones(); 
         $tituloPagina = 'Mis Inscripciones';
         break;
+    
+// VER LA LISTA DE EVENTOS
+    case 'admin_eventos':
+        if (!isset($_SESSION['rol']) || $_SESSION['rol'] != 3) {
+            header("Location: index.php?vista=login");
+            exit;
+        }
+        require_once 'controllers/AdminController.php';
+        $controller = new AdminController();
+        $vista = $controller->gestionarEventos(); // Prepara los datos
+        $lista_eventos = $controller->eventos;    // Extrae los datos
+        $tituloPagina = 'Moderación de Eventos';
+        break;
 
+    // PROCESAR EL CAMBIO DE ESTATUS
+    case 'admin_cambiar_estatus':
+        require_once 'controllers/AdminController.php';
+        $controller = new AdminController();
+        $controller->actualizarEstatusEvento();
+        exit;
+
+    // MOSTRAR EL FORMULARIO
+    case 'admin_crear_evento':
+        if (!isset($_SESSION['rol']) || $_SESSION['rol'] != 3) {
+            header("Location: index.php?vista=login");
+            exit;
+        }
+        require_once 'controllers/AdminController.php';
+        $controller = new AdminController();
+        $vista = $controller->formularioCrearEvento();
+        $categorias = $controller->categorias; // Extraemos categorías
+        $tituloPagina = 'Crear Evento Admin';
+        break;
+
+    // GUARDAR EL EVENTO
+    case 'admin_guardar_nuevo_evento':
+        require_once 'controllers/AdminController.php';
+        $controller = new AdminController();
+        $controller->guardarEventoAdmin();
+        exit;
+    
+    // En tu index.php
+case 'recuperar':
+    $vista = 'views/recuperar.php';
+    break;
+
+case 'restablecer':
+    $vista = 'views/restablecer.php';
+    break;
+    // ... otros casos ...
+case 'cron_recordatorios':
+    require_once 'controllers/RecordatorioController.php';
+    $controller = new RecordatorioController();
+    $controller->enviarRecordatorios();
+    break;
+// ...
+    
     case 'home':
     default:
         require_once 'controllers/HomeController.php';

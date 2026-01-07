@@ -2,9 +2,9 @@
 
 class HomeController
 {
-    // Creamos estas variables para que el Index las pueda leer
+    // Variables públicas para que la Vista (o el Index) pueda leerlas
     public $eventos = [];
-    public $evento = null;
+    public $evento = null; // Aquí se guardará el detalle de un solo evento
 
     public function home()
     {
@@ -13,29 +13,43 @@ class HomeController
         require_once __DIR__ . '/../models/evento.php';
 
         $modelo = new Evento($pdo);
-        // Guardamos los datos en la propiedad de la clase ($this)
+        
+        // Guardamos en la propiedad de la clase ($this)
         $this->eventos = $modelo->obtenerEventosHome();
 
-        // QUITAMOS el require_once de home.php de aquí
-        // Solo retornamos la ruta del archivo
+        // Retornamos la ruta (Patrón correcto según tu comentario anterior)
         return __DIR__ . '/../views/home.php';
     }
 
     public function detalle()
     {
-        require_once __DIR__ . '/../config/conexion.php';
-        require_once __DIR__ . '/../models/evento.php';
+        global $pdo; 
+       
 
+        require_once __DIR__ . '/../models/evento.php';
+        
+        // 1. Validar ID
         $id = $_GET['id'] ?? null;
+
         if (!$id) {
-            echo "Evento no encontrado";
-            return;
+            echo "Error: Falta el ID del evento.";
+            return null; 
         }
 
         $modelo = new Evento($pdo);
+        
+        
         $this->evento = $modelo->obtenerEventoPorId($id);
 
-        // QUITAMOS el require_once de aquí también
-        return __DIR__ . '/../views/evento_detalle.php';
+        // 2. Validar si el evento existe en la BD
+        if (!$this->evento) {
+            echo "Error: El evento no existe o fue eliminado.";
+            return null;
+        }
+
+        
+        return __DIR__ . '/../views/evento_detalles.php';
+         $vista = __DIR__ . '/../views/evento_detalles.php';
+        require_once __DIR__ . '/../views/layouts/principal.php';
     }
 }

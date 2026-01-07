@@ -61,5 +61,4 @@ id_token INT AUTO_INCREMENT PRIMARY KEY,
 id_usuario INT, 
 token VARCHAR(255), 
 expiracion DATETIME, FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) 
-
 );

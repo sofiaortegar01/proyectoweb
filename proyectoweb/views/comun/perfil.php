@@ -55,6 +55,17 @@ if (!file_exists($rutaFoto)) {
                     </label>
                     <p class="texto-suave" style="font-size: 0.8rem; margin-top: 5px;">Formatos: JPG, PNG (Máx 2MB)</p>
                 </div>
+                <div class="auth__field">
+  <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+    <input 
+      type="checkbox" 
+      name="notificaciones" 
+      value="1" 
+      <?php echo ($usuario['recibir_notificaciones'] == 1) ? 'checked' : ''; ?>
+    >
+    <span>Quiero recibir recordatorios por correo electrónico </span>
+  </label>
+</div>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
                     <div>

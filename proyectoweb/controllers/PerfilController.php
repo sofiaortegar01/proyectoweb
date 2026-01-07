@@ -3,7 +3,7 @@ class PerfilController {
 
     public $usuario; 
 
-    // 1. Mostrar Perfil (Igual que antes)
+    // 1. Mostrar Perfil
     public function mostrar() {
         global $pdo;
 
@@ -14,8 +14,10 @@ class PerfilController {
 
         $id_usuario = $_SESSION['id_usuario'];
 
-        // Pedimos también la foto
-        $sql = "SELECT nombre, correo, telefono, biografia, intereses, foto_perfil FROM usuarios WHERE id_usuario = ?";
+        // <--- NUEVO: Agregamos 'recibir_notificaciones' a la consulta
+        $sql = "SELECT nombre, correo, telefono, biografia, intereses, foto_perfil, recibir_notificaciones 
+                FROM usuarios WHERE id_usuario = ?";
+        
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$id_usuario]);
         
@@ -31,7 +33,7 @@ class PerfilController {
 
         if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $id = $_SESSION['id_usuario'];
-            $rol = $_SESSION['rol']; // Obtenemos el rol para saber a dónde regresar
+            $rol = $_SESSION['rol']; 
             
             // Recibimos datos
             $nombre = $_POST['nombre'];
@@ -40,9 +42,15 @@ class PerfilController {
             $biografia = $_POST['biografia'];
             $intereses = $_POST['intereses'];
 
-            // Lógica Base (Sin foto)
-            $sql = "UPDATE usuarios SET nombre=?, correo=?, telefono=?, biografia=?, intereses=? WHERE id_usuario=?";
-            $params = [$nombre, $correo, $telefono, $biografia, $intereses, $id];
+            // <--- NUEVO: Lógica del Checkbox
+            // Si el checkbox está marcado llega en POST, si no, no llega.
+            $recibir_notificaciones = isset($_POST['notificaciones']) ? 1 : 0;
+
+            // <--- MODIFICADO: Agregamos recibir_notificaciones a la actualización base
+            $sql = "UPDATE usuarios SET nombre=?, correo=?, telefono=?, biografia=?, intereses=?, recibir_notificaciones=? WHERE id_usuario=?";
+            
+            // <--- MODIFICADO: Agregamos la variable al array de parámetros
+            $params = [$nombre, $correo, $telefono, $biografia, $intereses, $recibir_notificaciones, $id];
 
             // --- LÓGICA DE FOTO ---
             if (isset($_FILES['foto_perfil']) && $_FILES['foto_perfil']['error'] === UPLOAD_ERR_OK) {
@@ -51,19 +59,18 @@ class PerfilController {
                 $nombreOriginal = $_FILES['foto_perfil']['name'];
                 $tipo = $_FILES['foto_perfil']['type'];
 
-                // Validamos que sea imagen
                 if ($tipo == "image/jpg" || $tipo == "image/jpeg" || $tipo == "image/png") {
                     
-                    // Nombre único: perfil_ID_hora.jpg
                     $nuevoNombre = "perfil_" . $id . "_" . time() . ".jpg";
-                    
-                    // Asegúrate de crear la carpeta: assets/img/perfiles/
                     $destino = "assets/img/perfiles/" . $nuevoNombre;
 
                     if (move_uploaded_file($archivoTmp, $destino)) {
-                        // Si se movió bien, actualizamos la consulta para incluir la foto
-                        $sql = "UPDATE usuarios SET nombre=?, correo=?, telefono=?, biografia=?, intereses=?, foto_perfil=? WHERE id_usuario=?";
-                        $params = [$nombre, $correo, $telefono, $biografia, $intereses, $nuevoNombre, $id];
+                        // <--- MODIFICADO: Si hay foto, también actualizamos notificaciones aquí
+                        $sql = "UPDATE usuarios SET nombre=?, correo=?, telefono=?, biografia=?, intereses=?, recibir_notificaciones=?, foto_perfil=? WHERE id_usuario=?";
+                        
+                        // <--- MODIFICADO: Ajustamos los parámetros incluyendo notificaciones y foto
+                        $params = [$nombre, $correo, $telefono, $biografia, $intereses, $recibir_notificaciones, $nuevoNombre, $id];
+                        
                         $_SESSION['foto_perfil'] = $nuevoNombre;
                     }
                 }
@@ -76,17 +83,14 @@ class PerfilController {
                 $_SESSION['nombre'] = $nombre;
                 
                 // --- REDIRECCIÓN INTELIGENTE ---
-                // Dependiendo del rol, lo mandamos a su casa
                 $destinoDashboard = 'home';
                 if ($rol == 1) $destinoDashboard = 'dashboard_estudiante';
                 if ($rol == 2) $destinoDashboard = 'dashboard_organizador';
                 if ($rol == 3) $destinoDashboard = 'dashboard_admin';
 
-                // Redirigimos al dashboard con mensaje de éxito
                 header("Location: index.php?vista=" . $destinoDashboard . "&mensaje=perfil_actualizado");
                 
             } else {
-                // Si falla, lo regresamos al perfil para que intente de nuevo
                 header("Location: index.php?vista=perfil&mensaje=error");
             }
             exit;
